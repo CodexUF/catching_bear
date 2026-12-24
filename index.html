@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#48C0F0">
+<meta name="description" content="Fruit Catch Friends - a cheerful catching game for kids. Catch fruit and stars, and dodge the muddy boots!">
+<title>Fruit Catch Friends</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="start">
+
+<canvas id="game" role="img" aria-label="Fruit Catch Friends play area: a smiling bear with a basket under a bright sky."></canvas>
+
+<div id="topbar">
+  <div class="stats">
+    <div class="score-pill" id="scorePill">
+      <span class="score-label">Score</span>
+      <span class="score-value" id="scoreVal">0</span>
+    </div>
+    <div class="hearts" id="hearts" role="img" aria-label="Hearts left: 3">
+      <span class="heart"><svg viewBox="0 0 48 44" aria-hidden="true" focusable="false"><path d="M24 41 C11 32 3 24 3 14 C3 6 9 2 15 2 C20 2 23 5 24 8 C25 5 28 2 33 2 C39 2 45 6 45 14 C45 24 37 32 24 41 Z"/><ellipse class="gloss" cx="14" cy="12" rx="5.2" ry="3" transform="rotate(-32 14 12)"/></svg></span>
+      <span class="heart"><svg viewBox="0 0 48 44" aria-hidden="true" focusable="false"><path d="M24 41 C11 32 3 24 3 14 C3 6 9 2 15 2 C20 2 23 5 24 8 C25 5 28 2 33 2 C39 2 45 6 45 14 C45 24 37 32 24 41 Z"/><ellipse class="gloss" cx="14" cy="12" rx="5.2" ry="3" transform="rotate(-32 14 12)"/></svg></span>
+      <span class="heart"><svg viewBox="0 0 48 44" aria-hidden="true" focusable="false"><path d="M24 41 C11 32 3 24 3 14 C3 6 9 2 15 2 C20 2 23 5 24 8 C25 5 28 2 33 2 C39 2 45 6 45 14 C45 24 37 32 24 41 Z"/><ellipse class="gloss" cx="14" cy="12" rx="5.2" ry="3" transform="rotate(-32 14 12)"/></svg></span>
+    </div>
+    <div class="combo-pill hidden" id="comboPill" role="status" aria-label="Combo bonus">
+      <span class="combo-label">Combo</span>
+      <span class="combo-value" id="comboVal">x2</span>
+    </div>
+    <div class="slow-pill hidden" id="slowPill" role="status" aria-label="Slow time left">
+      <span class="slow-label">Slow</span>
+      <span class="slow-value" id="slowVal">4s</span>
+    </div>
+    <div class="dbl-pill hidden" id="dblPill" role="status" aria-label="Double points left">
+      <span class="dbl-label">Double</span>
+      <span class="dbl-value" id="dblVal">3s</span>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="muteBtn" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound on">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M5 12.5 H10 L17 6.5 V25.5 L10 19.5 H5 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path class="wave" d="M21 11.5 C23 13.5 23 18.5 21 20.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+        <path class="wave" d="M24.5 8.5 C28.2 12.2 28.2 19.8 24.5 23.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+        <path class="slash" d="M6 6 L26 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button id="pauseBtn" class="icon-btn pause-btn" type="button" aria-label="Pause game" title="Pause">
+      <span class="ico-pause" aria-hidden="true"><span></span><span></span></span>
+      <span class="ico-play" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>
+
+<div id="cheer" role="status" aria-live="polite"></div>
+
+<!-- Start screen -->
+<div id="startScreen" class="overlay">
+  <div class="card start-card" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <h1 class="title" id="gameTitle">
+      <span class="title-line"><span class="w-fruit">Fruit</span> <span class="w-catch">Catch</span></span>
+      <span class="w-friends">Friends</span>
+    </h1>
+    <p class="tagline">Catch fruit. Dodge boots and bombs! Build a combo. Grab stars, the golden fruit and power-ups.</p>
+    <div class="how-grid">
+      <div class="how">
+        <canvas class="how-icon" data-icon="move" width="160" height="160" aria-hidden="true"></canvas>
+        <b>Move</b><span>Arrows or drag</span>
+      </div>
+      <div class="how">
+        <canvas class="how-icon" data-icon="fruit" width="160" height="160" aria-hidden="true"></canvas>
+        <b>Fruit</b><span>+10 points</span>
+      </div>
+      <div class="how">
+        <canvas class="how-icon" data-icon="star" width="160" height="160" aria-hidden="true"></canvas>
+        <b>Star</b><span>+50 points</span>
+      </div>
+      <div class="how">
+        <canvas class="how-icon" data-icon="boot" width="160" height="160" aria-hidden="true"></canvas>
+        <b>Boot</b><span>-1 heart</span>
+      </div>
+    </div>
+    <p id="missionLine" class="mission-line"><b>Daily mission:</b> <span id="missionText">Catch 3 stars in one game</span><span id="missionDone" class="mission-done hidden">Done! Come back tomorrow.</span></p>
+    <button id="playBtn" class="btn btn-play" type="button"><span class="ico-play" aria-hidden="true"></span>Play</button>
+    <div id="startBest" class="best-line hidden">Best score: <b id="startBestVal">0</b></div>
+    <div id="startCombo" class="best-line combo-best hidden">Best combo: <b id="startComboVal">0</b> in a row</div>
+    <button id="inviteBtn" class="btn invite-btn" type="button">Invite a friend</button>
+    <p id="inviteMsg" class="invite-msg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- Pause screen -->
+<div id="pauseScreen" class="overlay hidden">
+  <div class="card pause-card" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="pause-mark" aria-hidden="true"><span></span><span></span></div>
+    <h2 class="screen-title" id="pauseTitle">Paused</h2>
+    <p class="tagline">Take a little break. Your game is waiting!</p>
+    <div class="btn-row">
+      <button id="resumeBtn" class="btn btn-play btn-compact" type="button"><span class="ico-play" aria-hidden="true"></span>Keep Playing</button>
+      <button id="restartBtn" class="btn btn-secondary" type="button">Start Over</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game over screen -->
+<div id="overScreen" class="overlay hidden">
+  <div class="card over-card" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <h2 class="screen-title" id="overTitle">Game Over</h2>
+    <p class="tagline" id="overMsg">Great catching today!</p>
+    <div id="newBest" class="newbest hidden">New best score!</div>
+    <div class="results">
+      <div class="result">
+        <span>Your Score</span>
+        <strong id="finalScore">0</strong>
+      </div>
+      <div class="result best">
+        <span>Best Score</span>
+        <strong id="bestScore">0</strong>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button id="playAgainBtn" class="btn btn-play" type="button"><span class="ico-play" aria-hidden="true"></span>Play Again</button>
+      <button id="homeBtn" class="btn btn-secondary" type="button">Home</button>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <div class="noscript-msg">
+    Fruit Catch Friends needs JavaScript to play. Please turn on JavaScript in your browser.
+  </div>
+</noscript>
+
+<script src="script.js"></script>
+</body>
+</html>
